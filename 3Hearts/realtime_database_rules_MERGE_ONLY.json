@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "3HeartsMembers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "group_sarti_hanna_aimi_v1": {
+      ".read": "auth != null && (root.child('3HeartsMembers').child(auth.uid).child('role').val() === 'sarti' || root.child('3HeartsMembers').child(auth.uid).child('role').val() === 'hanna' || root.child('3HeartsMembers').child(auth.uid).child('role').val() === 'aimi')",
+      "$messageId": {
+        ".write": "auth != null && (root.child('3HeartsMembers').child(auth.uid).child('role').val() === 'sarti' || root.child('3HeartsMembers').child(auth.uid).child('role').val() === 'hanna' || root.child('3HeartsMembers').child(auth.uid).child('role').val() === 'aimi') && newData.exists() && newData.child('senderId').val() === root.child('3HeartsMembers').child(auth.uid).child('role').val() && newData.child('side').val() === root.child('3HeartsMembers').child(auth.uid).child('role').val() && (!data.exists() || (newData.child('senderId').val() === data.child('senderId').val() && newData.child('senderName').val() === data.child('senderName').val() && newData.child('side').val() === data.child('side').val() && newData.child('sourceLang').val() === data.child('sourceLang').val() && newData.child('type').val() === data.child('type').val() && newData.child('groupId').val() === data.child('groupId').val() && newData.child('recipientId').val() === data.child('recipientId').val() && newData.child('recipient').val() === data.child('recipient').val() && newData.child('timestamp').val() === data.child('timestamp').val() && newData.child('mediaUrl').val() === data.child('mediaUrl').val() && newData.child('storagePath').val() === data.child('storagePath').val() && newData.child('fileName').val() === data.child('fileName').val() && newData.child('fileSize').val() === data.child('fileSize').val() && newData.child('contentType').val() === data.child('contentType').val()))",
+        ".validate": "newData.hasChildren(['senderId','senderName','side','sourceLang','type','source','timestamp','editVersion','groupId','recipientId','recipient']) && newData.child('source').isString() && newData.child('source').val().length <= 20000 && newData.child('senderId').isString() && newData.child('senderName').isString() && newData.child('side').val() === newData.child('senderId').val() && newData.child('groupId').val() === 'sarti-hanna-aimi' && newData.child('recipientId').val() === 'group' && newData.child('recipient').val() === 'group' && (newData.child('sourceLang').val() === 'en' || newData.child('sourceLang').val() === 'zh') && (newData.child('type').val() === 'text' || newData.child('type').val() === 'image' || newData.child('type').val() === 'gif' || newData.child('type').val() === 'sticker' || newData.child('type').val() === 'video' || newData.child('type').val() === 'audio' || newData.child('type').val() === 'file') && newData.child('timestamp').isNumber() && newData.child('editVersion').isNumber() && newData.child('editVersion').val() >= 0 && (!newData.child('caption').exists() || (newData.child('caption').isString() && newData.child('caption').val().length <= 16000)) && (!newData.child('translated').exists() || newData.child('translated').isString()) && (!newData.child('translatedCaption').exists() || newData.child('translatedCaption').isString())"
+      }
+    }
+  }
+}
