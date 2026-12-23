@@ -1,0 +1,1 @@
+3Hearts passwordless email OTP backend, staging only. See ../README_PASSWORDLESS.md and review security rules before deploying. Requires Cloud Functions v2, Firestore, Cloudflare Turnstile, verified Resend sending domain and three Firebase secrets. No live Firebase services have been modified.
