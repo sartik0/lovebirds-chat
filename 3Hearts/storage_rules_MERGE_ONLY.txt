@@ -1,0 +1,16 @@
+// MERGE this match block into existing Firebase Storage rules. Replace UID placeholders.
+// Do NOT replace the project's entire Storage rules file with this sample.
+// Firebase Storage cannot query Realtime Database membership records.
+match /group_sarti_hanna_aimi_v1_uploads/{ownerUid}/{uploadId}/{fileName} {
+  function isThreeHeartsMember() {
+    return request.auth != null && request.auth.uid in [
+      'UID_OF_SARTI', 'UID_OF_HANNA', 'UID_OF_AIMI'
+    ];
+  }
+  allow read: if isThreeHeartsMember();
+  allow create: if isThreeHeartsMember()
+      && request.auth.uid == ownerUid
+      && request.resource.size <= 20 * 1024 * 1024
+      && request.resource.contentType.matches('(image|audio|video)/.*|application/pdf|application/zip|text/plain');
+  allow update, delete: if false;
+}
