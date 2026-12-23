@@ -45,6 +45,25 @@
     .writer-modal button:hover{background:#006bd6}
     .writer-modal .writer-note{font-size:12px;line-height:1.45;color:#bdbdbd;margin:0;text-align:center}
 
+
+    /* Passwordless sign-in. All provider buttons remain ordinary, accessible buttons. */
+    .auth-methods{padding:18px 22px 0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .writer-modal .auth-provider{padding:11px 7px;min-height:45px;background:#303030;border:1px solid #666;color:#fff;font-weight:600;font-size:14px;border-radius:9px}
+    .writer-modal .auth-provider:hover{background:#424242}
+    .auth-provider .auth-logo{font-weight:800;display:inline-block;min-width:21px}
+    .auth-divider{text-align:center;font-size:13px;color:#c8c8c8;margin:14px 22px 0;display:flex;gap:10px;align-items:center}
+    .auth-divider::before,.auth-divider::after{content:'';display:block;height:1px;flex:1;background:#5d5d5d}
+    .writer-modal #writer-form{padding-top:12px}
+    .writer-modal #writer-form .writer-note{font-size:11px}
+    .writer-modal #auth-login-btn{background:#007fff;color:#fff}
+    .writer-modal #auth-resend-btn{background:transparent;color:#cce4ff;border:1px solid #555;padding:8px;font-size:12px}
+    #auth-code{font-size:21px;letter-spacing:.20em;text-align:center;font-weight:700}
+    #auth-turnstile:empty{display:none}
+    .auth-code-panel{display:flex;flex-direction:column;gap:10px}
+    .auth-subnote{font-size:12px;line-height:1.4;color:#cacaca;text-align:center;margin:0}
+    #auth-error{min-height:0}
+    @media(max-width:350px){.auth-methods{grid-template-columns:1fr}}
+
     .app{height:100vh;height:100dvh;width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;background:#101010;overflow:hidden;border:4px solid var(--top-pink);box-shadow:0 0 0 1px #ff92be55 inset}
     .chat-header{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto) minmax(0,1fr);align-items:center;gap:8px;padding:6px 14px;background:var(--top-pink);color:#181218;border-bottom:2px solid var(--line-yellow);z-index:2}
     .person{display:flex;align-items:center;gap:8px;min-width:0;justify-self:start}
@@ -327,17 +346,29 @@
 
 <dialog id="writer-modal" class="writer-modal" aria-labelledby="writer-modal-title" aria-describedby="writer-modal-description">
   <div class="writer-modal-header">
-    <h2 id="writer-modal-title">3Hearts · Private sign in</h2>
-    <p id="writer-modal-description">Sign in with your own account. Your identity is assigned by the group administrator.</p>
+    <h2 id="writer-modal-title">3Hearts · Welcome</h2>
+    <p id="writer-modal-description">Passwordless sign-in · 登录无需密码</p>
   </div>
-  <form id="writer-form" autocomplete="on">
-    <label for="auth-email">Email</label>
-    <input id="auth-email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="Your email" required>
-    <label for="auth-password">Password</label>
-    <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Password" required>
-    <div id="auth-error" class="auth-error" role="alert" aria-live="polite">Checking account…</div>
-    <button id="auth-login-btn" type="submit" disabled>Sign in</button>
-    <p class="writer-note">Only Sarti, Hanna, and Aimi can join. Accounts must be created and assigned in Firebase first.</p>
+  <div class="auth-methods" role="group" aria-label="Social account sign in">
+    <button class="auth-provider" type="button" data-provider="google"><span class="auth-logo">G</span> Google</button>
+    <button class="auth-provider" type="button" data-provider="apple"><span class="auth-logo">●</span> Apple</button>
+    <button class="auth-provider" type="button" data-provider="facebook"><span class="auth-logo">f</span> Facebook</button>
+    <button class="auth-provider" type="button" data-provider="microsoft"><span class="auth-logo">▦</span> Microsoft</button>
+  </div>
+  <div class="auth-divider">or use email · 或使用邮箱</div>
+  <form id="writer-form" autocomplete="on" novalidate>
+    <label for="auth-email">Email address · 邮箱地址</label>
+    <input id="auth-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required>
+    <div id="auth-code-panel" class="auth-code-panel" hidden>
+      <label for="auth-code">Six-digit email code · 六位验证码</label>
+      <input id="auth-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+      <p class="auth-subnote">The code expires in 10 minutes and works only once.</p>
+    </div>
+    <div id="auth-turnstile" aria-label="Human verification"></div>
+    <div id="auth-error" class="auth-error" role="status" aria-live="polite">Checking account…</div>
+    <button id="auth-login-btn" type="submit" disabled>Email me a sign-in code</button>
+    <button id="auth-resend-btn" type="button" hidden>Start over / resend code</button>
+    <p class="writer-note">No Lovebirds password to create or remember. This private room requires an invitation after sign-in.</p>
   </form>
 </dialog>
 
@@ -362,7 +393,10 @@ const EMOJI_API_KEY = 'dbab91b81abac6976877873c550cb4915b7d9072';
 // and returns {translatedText}; NEVER put a Google Cloud secret in this HTML.
 const TRANSLATION_ENDPOINT = '';
 const MAX_HISTORY = 200;
-const APP_VERSION = '1.1.0-3Hearts-auth-preview';
+const APP_VERSION = '1.2.0-3Hearts-passwordless-staging';
+// Public Turnstile site key only. Get it from Cloudflare Turnstile; never paste the secret here.
+const TURNSTILE_SITE_KEY = ''; // TODO: set after creating a Turnstile widget for lovebirds.chat.
+const OTP_FUNCTION_REGION = 'us-central1';
 console.info('Group Chat loaded:', APP_VERSION);
 const FALLBACK_EMOJIS = ['😀','😃','😄','😁','😆','😅','😂','🤣','🥲','😊','🙂','🙃','😉','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🫣','🤭','🫢','🫡','🤫','🫠','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👻','💀','☠️','👽','🤖','😺','😸','😹','😻','😼','😽','🙀','😿','😾','🫶','👍','👎','👏','🙌','🙏','🤝','💪','👋','👌','✌️','🤞','👀','💋','💌','💘','💝','💖','💗','💓','💞','💕','💟','❣️','💔','❤️','🩷','🧡','💛','💚','💙','🩵','💜','🤎','🖤','🩶','🤍','🔥','✨','🌟','⭐','🌈','🌹','🌸','🌺','🌻','🌷','🎂','🎉','🎊','🎁','💍','💎','🥂','🍰','🍕','🍜','☕','🐱','🐶','🦋','🌎'];
 
@@ -372,6 +406,7 @@ const GROUP_PATH = 'group_sarti_hanna_aimi_v1'; // Separate from Hanna's private
 const messagesRef = db.ref(GROUP_PATH);
 const storage = firebase.storage();
 const auth = firebase.auth();
+if(typeof auth.useDeviceLanguage==='function')auth.useDeviceLanguage();
 const membersRef = db.ref('3HeartsMembers');
 let sessionEpoch = 0;
 const $ = (id) => document.getElementById(id);
@@ -435,6 +470,7 @@ function showLogin() {
   $('chat-app').setAttribute('aria-hidden','true');
   $('auth-login-btn').disabled=false;
   if (!modal.open) {
+    setOtpStage('request');requestedOtpFor='';$('auth-code').value='';resetTurnstile();
     if(typeof modal.showModal==='function') modal.showModal();
     else { modal.classList.add('dialog-fallback');modal.setAttribute('open','');document.body.classList.add('legacy-modal-visible'); }
   }
@@ -490,21 +526,174 @@ async function applyAuthenticatedAccount(user,epoch) {
   beginChatMessages();
   input.focus();
 }
-$('writer-form').addEventListener('submit',async event=>{
-  event.preventDefault();
-  $('auth-login-btn').disabled=true;
-  setLoginError('Signing in…');
-  try {
-    await auth.signInWithEmailAndPassword($('auth-email').value.trim(),$('auth-password').value);
-    $('auth-password').value='';
-    setLoginError('Verifying your group membership…');
-  }catch(error){
-    setLoginError('Sign-in failed. Check the email, password, and Firebase Authentication setup.');
-    $('auth-login-btn').disabled=false;
-    $('auth-password').value='';
-    console.warn('3Hearts sign-in:',error?.code||error);
+// ---- Social and numeric-email-OTP sign-in. No passwords in this application. ----
+let otpStage='request';
+let requestedOtpFor='';
+let turnstileWidgetId=null;
+let turnstileToken='';
+let functionsSdkLoading=null;
+let turnstileScriptLoading=null;
+let authBusy=false;
+
+function setAuthBusy(active){
+  authBusy=active;
+  $('auth-login-btn').disabled=active;
+  $('auth-resend-btn').disabled=active;
+  document.querySelectorAll('[data-provider]').forEach(button=>button.disabled=active);
+}
+function presentAuthFailure(error,which){
+  const code=error && error.code || '';
+  console.warn('3Hearts '+which+' login:',code||error);
+  if(code==='auth/popup-closed-by-user' || code==='auth/cancelled-popup-request')
+    return setLoginError('Sign-in was cancelled. Try again if you wish.');
+  if(code==='auth/popup-blocked' || code==='auth/operation-not-supported-in-this-environment')
+    return setLoginError('Your browser blocked the sign-in window. Open this page directly in Safari or Chrome and try again.');
+  if(code==='auth/account-exists-with-different-credential')
+    return setLoginError('That email already uses another sign-in method. Sign in using its original provider; account linking will be available later.');
+  if(code==='auth/unauthorized-domain')
+    return setLoginError('The site domain has not been authorized in Firebase Authentication. Contact the owner.');
+  if(code==='auth/operation-not-allowed')
+    return setLoginError('That sign-in provider has not been enabled yet. Contact the owner.');
+  setLoginError('Sign-in unavailable. Try again on a standard browser or another connection.');
+}
+function socialProvider(name){
+  if(name==='google')return new firebase.auth.GoogleAuthProvider();
+  if(name==='apple')return new firebase.auth.OAuthProvider('apple.com');
+  if(name==='facebook')return new firebase.auth.FacebookAuthProvider();
+  if(name==='microsoft')return new firebase.auth.OAuthProvider('microsoft.com');
+  throw new Error('Unsupported sign-in provider');
+}
+document.querySelectorAll('[data-provider]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    if(authBusy)return;
+    const name=button.dataset.provider;
+    setLoginError('Opening '+name+' sign-in…');
+    setAuthBusy(true);
+    // Start the popup synchronously from the tap. No await before this call.
+    let task;
+    try{task=auth.signInWithPopup(socialProvider(name));}
+    catch(error){presentAuthFailure(error,name);setAuthBusy(false);return;}
+    task.then(()=>setLoginError('Verifying your group invitation…'))
+      .catch(error=>presentAuthFailure(error,name))
+      .finally(()=>setAuthBusy(false));
+  });
+});
+
+function loadScriptOnce(src){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    let done=false;
+    const timeout=setTimeout(()=>finish(new Error('Timed out loading '+src)),12000);
+    function finish(error){if(done)return;done=true;clearTimeout(timeout);script.onerror=script.onload=null;
+      if(error){script.remove();reject(error);}else resolve();}
+    script.async=true;script.src=src;
+    script.onload=()=>finish();script.onerror=()=>finish(new Error('Blocked '+src));
+    document.head.appendChild(script);
+  });
+}
+async function ensureFunctionsSdk(){
+  if(typeof firebase.functions==='function')return firebase.functions(OTP_FUNCTION_REGION);
+  if(!functionsSdkLoading){
+    functionsSdkLoading=(async()=>{
+      const path='/firebasejs/8.10.1/firebase-functions.js';
+      try {await loadScriptOnce('https://www.gstatic.com'+path);}
+      catch(error){await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-functions.js');}
+      if(typeof firebase.functions!=='function')throw new Error('Firebase Functions SDK unavailable');
+    })().catch(error=>{functionsSdkLoading=null;throw error;});
+  }
+  await functionsSdkLoading;
+  return firebase.functions(OTP_FUNCTION_REGION);
+}
+async function initTurnstile(){
+  if(!TURNSTILE_SITE_KEY)return;
+  if(window.turnstile && turnstileWidgetId!==null)return;
+  if(!turnstileScriptLoading){
+    turnstileScriptLoading=(async()=>{
+      await loadScriptOnce('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+      if(!window.turnstile)throw new Error('Human verification unavailable');
+      turnstileWidgetId=window.turnstile.render('#auth-turnstile',{
+        sitekey:TURNSTILE_SITE_KEY,
+        callback:token=>{turnstileToken=token;},
+        'expired-callback':()=>{turnstileToken='';},
+        'error-callback':()=>{turnstileToken='';setLoginError('Human verification failed; try a different network or browser.');}
+      });
+    })().catch(error=>{turnstileScriptLoading=null;console.warn(error);
+       setLoginError('Human verification cannot load. Try Safari/Chrome or another network.');});
+  }
+  await turnstileScriptLoading;
+}
+function resetTurnstile(){
+  turnstileToken='';
+  if(window.turnstile && turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
+}
+async function callOtp(name,payload){
+  const fns=await ensureFunctionsSdk();
+  const callable=fns.httpsCallable(name);
+  // Timeouts show a useful error instead of leaving mobile clients frozen indefinitely.
+  return await Promise.race([
+    callable(payload),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),25000))
+  ]);
+}
+function setOtpStage(next){
+  otpStage=next;
+  $('auth-code-panel').hidden=(next!=='verify');
+  $('auth-turnstile').hidden=(next==='verify');
+  $('auth-resend-btn').hidden=(next!=='verify');
+  $('auth-login-btn').textContent=next==='verify'?'Verify code and sign in':'Email me a sign-in code';
+}
+$('auth-email').addEventListener('input',()=>{
+  if(otpStage==='verify' && $('auth-email').value.trim().toLowerCase()!==requestedOtpFor){
+    setOtpStage('request');$('auth-code').value='';resetTurnstile();
+    setLoginError('Address changed. Request a new code.');
   }
 });
+$('auth-resend-btn').addEventListener('click',()=>{
+  setOtpStage('request');$('auth-code').value='';resetTurnstile();
+  setLoginError('Complete the human check to request another code (rate limits apply).');
+});
+$('writer-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(authBusy)return;
+  const email=$('auth-email').value.trim().toLowerCase();
+  if(!email || !$('auth-email').checkValidity())
+    return setLoginError('Enter a valid email address.');
+  if(otpStage==='request' && !TURNSTILE_SITE_KEY)
+    return setLoginError('Email code sign-in is not configured yet. The owner must activate Cloudflare Turnstile and the server-side mail service.');
+  if(otpStage==='request' && !turnstileToken)
+    return setLoginError('Complete the human verification before requesting a code.');
+  const code=$('auth-code').value.trim();
+  if(otpStage==='verify' && !/^[0-9]{6}$/.test(code))
+    return setLoginError('Enter the six-digit code from your email.');
+  setAuthBusy(true);
+  setLoginError(otpStage==='request'?'Requesting your one-time code…':'Checking your one-time code…');
+  try{
+    if(otpStage==='request'){
+      await callOtp('threeHeartsRequestEmailOtp',{email,turnstileToken});
+      requestedOtpFor=email;
+      setOtpStage('verify');
+      setLoginError('A six-digit code has been sent, if email delivery is available. Check your inbox.');
+      $('auth-code').focus();
+      resetTurnstile();
+    }else{
+      const response=await callOtp('threeHeartsVerifyEmailOtp',{email,code});
+      const token=response && response.data && response.data.token;
+      if(!token)throw new Error('Missing authentication token');
+      await auth.signInWithCustomToken(token);
+      $('auth-code').value='';
+      setLoginError('Verifying your group invitation…');
+    }
+  }catch(error){
+    console.warn('3Hearts email code sign-in:',error?.code||error?.message||error);
+    const code=error && error.code || '';
+    if(code==='functions/resource-exhausted')setLoginError('Too many requests. Try again later.');
+    else if(code==='functions/failed-precondition')setLoginError('This email already belongs to a social account. Use the corresponding provider.');
+    else if(code==='functions/invalid-argument' || code==='functions/permission-denied')setLoginError('Invalid, expired or already-used code. Request another code if necessary.');
+    else if(error && error.message==='timeout')setLoginError('The verification service did not respond. Check your network and try again.');
+    else setLoginError('Email sign-in is temporarily unavailable or not configured.');
+  }finally{setAuthBusy(false);}
+});
+void initTurnstile();
 $('writer-modal').addEventListener('cancel',event=>event.preventDefault());
 $('logout-btn').addEventListener('click',()=>auth.signOut().catch(error=>reportError(error,'Sign out')));
 auth.onAuthStateChanged(user=>{
@@ -512,7 +701,7 @@ auth.onAuthStateChanged(user=>{
   const epoch=sessionEpoch;
   showLogin();
   if(!user){
-    if($('auth-error').textContent==='Checking account…')setLoginError('Sign in to enter your private group.');
+    if($('auth-error').textContent==='Checking account…')setLoginError('Choose a social account or use an email one-time code.');
     return;
   }
   $('auth-login-btn').disabled=true;
