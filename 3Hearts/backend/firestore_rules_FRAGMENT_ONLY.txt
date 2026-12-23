@@ -1,0 +1,8 @@
+// MERGE into your existing Firestore rules, under match /databases/{database}/documents.
+// Do not overwrite existing rules, and audit parent rules for broader access.
+match /threeHeartsOtpChallenges/{docId} {
+  allow read, write: if false;
+}
+match /threeHeartsOtpIpLimits/{docId} {
+  allow read, write: if false;
+}
